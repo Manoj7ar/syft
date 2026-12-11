@@ -81,8 +81,8 @@ func parseRockspecBlock(data []byte, i *int, locals map[string]string, depth int
 
 	c := data[*i]
 
-	// Block starting with a comment
-	if c == '-' {
+	// Block starting with one or more comments
+	for c == '-' {
 		parseComment(data, i)
 		parsing.SkipWhitespace(data, i)
 		if *i >= len(data) {

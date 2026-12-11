@@ -49,6 +49,19 @@ list = {"hello", "world" }
 `,
 		},
 		{
+			name: "multiple leading comment lines",
+			content: `
+-- first header comment
+-- second header comment
+package = "demo"
+dependencies = {
+	-- comment 1
+	-- comment 2
+	"lua >= 5.1"
+}
+`,
+		},
+		{
 			name: "empty list",
 			content: `
 foo = "bar"
