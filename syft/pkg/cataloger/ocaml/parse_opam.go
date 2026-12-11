@@ -103,19 +103,29 @@ func parseOpamPackage(ctx context.Context, _ file.Resolver, _ *generic.Environme
 	return pkgs, nil, nil
 }
 
+var quotedStringRe = regexp.MustCompile(`"([^"]*)"`)
+
 func parseLicenses(licensesStr string) []string {
 	licenses := []string{}
+	if len(licensesStr) == 0 {
+		return licenses
+	}
 
 	if licensesStr[:1] == `"` {
-		content := licensesStr[1 : len(licensesStr)-1]
-		licenses = append(licenses, content)
-	} else {
-		var d []string
-		err := json.Unmarshal([]byte(licensesStr), &d)
-
-		if err == nil {
-			licenses = append(licenses, d...)
+		if len(licensesStr) >= 2 && licensesStr[len(licensesStr)-1] == '"' {
+			licenses = append(licenses, licensesStr[1:len(licensesStr)-1])
 		}
+		return licenses
+	}
+
+	var d []string
+	if err := json.Unmarshal([]byte(licensesStr), &d); err == nil {
+		return append(licenses, d...)
+	}
+
+	// OPAM lists are whitespace-separated (no commas), e.g. ["MIT" "Apache-2.0"].
+	for _, m := range quotedStringRe.FindAllStringSubmatch(licensesStr, -1) {
+		licenses = append(licenses, m[1])
 	}
 
 	return licenses

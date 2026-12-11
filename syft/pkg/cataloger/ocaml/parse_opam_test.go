@@ -109,6 +109,30 @@ func TestParseLicense(t *testing.T) {
 				"IST",
 			},
 		},
+		{
+			name:  "opam space-separated license list",
+			input: `["MIT" "Apache-2.0"]`,
+			want: []string{
+				"MIT",
+				"Apache-2.0",
+			},
+		},
+		{
+			name: "opam multiline license list",
+			input: `[
+				"MIT"
+				"LGPL-2.1-or-later WITH OCaml-LGPL-linking-exception"
+			]`,
+			want: []string{
+				"MIT",
+				"LGPL-2.1-or-later WITH OCaml-LGPL-linking-exception",
+			},
+		},
+		{
+			name:  "empty license string",
+			input: "",
+			want:  []string{},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
